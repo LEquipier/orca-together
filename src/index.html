@@ -1,0 +1,128 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Orca Together</title>
+<style>
+*{box-sizing:border-box}
+:root{color-scheme:light dark;--green:light-dark(#08765c,#79e4c5);--on:light-dark(#fff,#07382f);
+--weak:color-mix(in srgb,currentColor 6%,transparent);--line:color-mix(in srgb,currentColor 14%,transparent);
+--muted:color-mix(in srgb,var(--orca-foreground,CanvasText) 68%,transparent);
+--tint:color-mix(in srgb,var(--green) 13%,transparent)}
+body{margin:0;height:100dvh;display:flex;flex-direction:column;font:13px/1.55 system-ui,"Microsoft YaHei",sans-serif;
+color:var(--orca-foreground,CanvasText);background:var(--orca-background,Canvas);overflow:hidden}
+button,input,textarea,select{font:inherit;color:inherit;min-width:0;border:1px solid var(--line);border-radius:8px;padding:8px 10px;background:transparent}
+button{cursor:pointer;font-weight:550;transition:background .12s;display:inline-flex;align-items:center;justify-content:center;gap:5px}
+button:hover{background:var(--weak)}button:disabled{opacity:.42;cursor:default}
+:focus-visible{outline:2px solid var(--green);outline-offset:1px}
+[hidden]{display:none!important}h1,h2,p{margin:0}
+input,select{width:100%}label{display:block;margin:14px 0 5px;font-size:12px;font-weight:600}
+small,.muted{font-size:11.5px;color:var(--muted)}.row{display:flex;gap:8px;align-items:center}.grow{flex:1;min-width:0}
+.primary{color:var(--on);background:var(--green);border:1px solid transparent}.primary:hover{background:var(--green);filter:brightness(1.07)}
+#home{overflow:auto;padding:clamp(14px,5vw,24px);width:100%;max-width:410px;margin:0 auto}
+.hero{display:flex;flex-direction:column;align-items:center;text-align:center;padding:clamp(5px,5vh,54px) 0 18px}
+h1{font-size:21px;letter-spacing:-.7px;margin:8px 0 2px}.hero p{font-size:12px;color:var(--muted)}
+.tabs{display:flex;background:var(--weak);border-radius:9px;padding:3px}
+.tabs button{border:1px solid transparent;flex:1;font-size:12px;padding:6px 0}
+.tabs .active{background:var(--orca-background,Canvas);border-color:var(--line);box-shadow:0 1px 3px #0001}
+#enter{width:100%;margin-top:18px;padding:10px}
+.note{font-size:11.5px;color:var(--muted);line-height:1.7;margin-top:18px;padding-top:12px;border-top:1px solid var(--line)}
+#room{display:flex;flex-direction:column;height:100%}
+header{padding:12px;border-bottom:1px solid var(--line)}
+.dot{display:inline-block;width:8px;height:8px;background:#d59a34;border-radius:50%}.online{background:#2cba8b}
+.ellipsis{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ghost{border:0;padding:6px;border-radius:6px;font-size:12px}.accent{color:var(--green)}
+.icon{width:30px;height:30px;padding:6px;border:0}.icon svg{width:17px;height:17px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+#log{overflow:auto;flex:1;padding:0 12px 12px;scrollbar-width:thin}
+#empty{text-align:center;padding:13vh 5px 0}h2{font-size:15px;margin:8px 0}
+#empty p{margin-bottom:12px}article{margin-top:16px}
+.meta{font-size:11px;color:var(--muted);gap:6px;margin-bottom:4px}.meta b{color:var(--orca-foreground,CanvasText);max-width:42%}
+.mine .meta{justify-content:flex-end}.bubble{width:fit-content;max-width:96%;background:var(--weak);border-radius:3px 11px 11px 11px;padding:8px 10px;overflow-wrap:anywhere;white-space:pre-wrap;user-select:text}
+.mine .bubble{margin-left:auto;background:var(--tint);border-radius:11px 3px 11px 11px}
+pre{margin:0;overflow:auto;font:12px/1.6 Consolas,monospace;tab-size:2;white-space:pre-wrap}
+img{display:block;border-radius:6px;max-width:100%;max-height:210px;cursor:zoom-in;object-fit:contain}
+.bubble img:not(:only-child){margin-top:5px}
+.reply{font-weight:400;font-size:11px;padding:1px 4px}
+.quote{font-size:12px;border-left:2px solid var(--green);padding-left:7px;color:var(--muted);margin:2px 0 6px;overflow:hidden}
+footer{padding:0 10px 9px}.compose{border:1px solid var(--line);border-radius:11px;padding:6px}
+.compose:focus-within{border-color:var(--green)}
+textarea{display:block;resize:none;width:100%;padding:6px;border:0;background:none;max-height:135px}textarea:focus{outline:none}
+textarea.mono{font-family:Consolas,monospace}.on{background:var(--tint);color:var(--green)}
+#preview{height:54px}#send{padding:5px 12px;font-size:12px}
+dialog{width:calc(100% - 22px);max-width:380px;color:inherit;background:var(--orca-background,Canvas);border:1px solid var(--line);border-radius:13px;padding:14px}
+dialog::backdrop{background:#0007}dialog p{margin:10px 0}#token{font:12px monospace;word-break:break-all;background:var(--weak);padding:9px;border-radius:6px}
+#zoom{padding:5px}#zoom img{max-height:88vh;cursor:zoom-out;margin:auto}
+#toast{position:fixed;bottom:16px;left:12px;right:12px;padding:10px;border-radius:9px;background:CanvasText;color:Canvas;z-index:5;overflow-wrap:anywhere}
+#leave{color:light-dark(#b52a38,#ff9499)}#new{align-self:center;margin:5px}
+</style>
+<link rel="stylesheet" href="./theme.css">
+</head>
+<body>
+<div id="loading" style="padding:16px">正在打开 Orca Together…</div>
+<main id="home" hidden>
+  <div class="hero">
+    <div class="art"><svg width="96" height="62" viewBox="0 0 108 70" fill="none" aria-hidden="true">
+      <path d="M40 16Q40 6 50 6H86Q96 6 96 16V33Q96 43 86 43H84V53L70 43H50Q40 43 40 33Z" fill="#8893ee"/>
+      <path d="M58 21H78M64 28H79" stroke="#fff" stroke-width="3" stroke-linecap="round"/>
+      <path d="M12 33Q12 21 24 21H56Q68 21 68 33V44Q68 56 56 56H36L21 65V56Q12 54 12 44Z" fill="#36c59e" stroke="var(--orca-background,Canvas)" stroke-width="3"/>
+      <g fill="#07382f"><circle cx="29" cy="39" r="2.7"/><circle cx="40" cy="39" r="2.7"/><circle cx="51" cy="39" r="2.7"/></g>
+    </svg></div>
+    <h1>Orca Together</h1><p>和朋友边写代码，边聊进展</p>
+  </div>
+  <div class="tabs"><button id="create" class="active">创建房间</button><button id="join">加入房间</button></div>
+  <form id="setup">
+    <label for="name">你的昵称</label><input id="name" placeholder="朋友看到的名字" autocomplete="off" required maxlength="24"><div id="roomName"><label for="roomTitle">房间名称</label><input id="roomTitle" placeholder="开发小组" maxlength="32"></div>
+    <div id="relayBox"><label for="relay">连接方式</label>
+      <button type="button" id="relay" aria-haspopup="listbox" aria-expanded="false" aria-controls="options" value="e"></button>
+      <div id="options" role="listbox" hidden></div>
+      <div id="endpointBox" hidden><label id="endpointLabel" for="endpoint"></label><input id="endpoint" maxlength="200" autocomplete="off" spellcheck="false"><small id="endpointHint"></small></div></div>
+    <div id="inviteBox" hidden><label for="invite">私人邀请码</label><input id="invite" type="password" placeholder="粘贴朋友发来的邀请码" autocomplete="off" maxlength="260"><small id="target"></small></div>
+    <button id="enter" class="primary">创建房间</button>
+  </form>
+  <p class="note">消息在本机加密。公共测试中继可见连接信息和流量，请勿发送敏感内容。请私下分享邀请码。</p>
+</main>
+<section id="room" hidden>
+  <header class="row">
+    <div class="avatar"><span id="initial"></span><i id="dot" class="dot"></i></div>
+    <button id="members" class="grow ghost"><b class="ellipsis" id="title" style="display:block"></b><div id="status" class="muted ellipsis"></div></button>
+    <button id="retry" class="ghost" hidden>重连</button>
+    <button id="settings" class="icon" aria-label="房间设置" title="房间设置"><svg viewBox="0 0 24 24"><path d="M4 6h6m4 0h6M4 18h10m4 0h2M4 12h2m4 0h10"/><circle cx="12" cy="6" r="2"/><circle cx="8" cy="12" r="2"/><circle cx="16" cy="18" r="2"/></svg></button>
+  </header>
+  <div id="log" role="log">
+    <div id="empty"><div class="emptyIcon">✦</div><h2 id="welcome">房间已创建</h2><p class="muted" id="hint">私下分享邀请码，邀请朋友加入群聊。</p>
+      <button class="accent" id="show">查看邀请码</button></div>
+    <div id="messages"></div>
+  </div>
+  <button id="new" class="ghost accent" hidden>↓ 有新消息</button>
+  <footer>
+    <div id="myStatus" class="row"><button id="activity" class="ghost"></button><span class="grow"></span><span id="secure">端到端加密</span></div>
+    <div id="tray" hidden></div>
+    <div class="compose">
+      <div class="row" id="ref" hidden><div class="grow ellipsis quote" id="quoted"></div><button id="unquote" class="ghost">取消引用</button></div>
+      <div class="row" id="attachment" hidden><img id="preview" alt="待发截图"><button id="remove" class="ghost">移除图片</button></div>
+      <textarea id="text" rows="2" maxlength="4000" placeholder="发消息，或粘贴截图…" aria-label="输入消息"></textarea>
+      <div class="row">
+        <input id="file" hidden type="file" accept="image/png,image/jpeg,image/webp">
+        <button class="icon" id="emojis" title="表情" aria-label="表情"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M9 10h.1m5.9 0h.1M8 14q4 5 8 0"/></svg></button>
+        <button class="icon" id="pick" title="选择图片" aria-label="选择图片"><svg viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="3"/><path d="m3 17 5-5 4 4 4-6 5 7"/><circle cx="9" cy="8" r="1"/></svg></button>
+        <button class="icon" id="capture" title="截取屏幕" aria-label="截取屏幕"><svg viewBox="0 0 24 24"><path d="M3 8V4h5m8 0h5v4m0 8v4h-5m-8 0H3v-4"/><rect x="7" y="8" width="10" height="8" rx="1.5"/></svg></button>
+        <button class="icon" id="code" title="代码格式" aria-label="代码格式"><svg viewBox="0 0 24 24"><path d="m7 6-6 6 6 6M17 6l6 6-6 6M14 4l-4 16"/></svg></button>
+        <div class="grow"></div><button class="primary" id="send" title="Enter 发送，Shift+Enter 换行" disabled>发送 ↵</button>
+      </div>
+    </div>
+  </footer>
+</section>
+<dialog id="details">
+  <div class="row"><b class="grow">房间设置</b><button class="ghost" id="close">关闭</button></div>
+  <p id="identity"></p>
+  <p class="muted">邀请码就是房间密钥，可重复使用。请用私密渠道分享，任何持有者都能解密消息。</p>
+  <button id="reveal">显示邀请码</button>
+  <div id="secret" hidden><div id="token"></div><button id="copy" class="ghost accent">复制邀请码</button></div>
+  <p class="note">离开后将清除本机的房间密钥、聊天记录和待发消息。朋友的副本仍保留。</p>
+  <button id="leave">离开并清除本机记录</button>
+</dialog>
+<dialog id="zoom"><img id="full" alt="点击关闭大图"></dialog>
+<div hidden id="toast" role="alert"></div>
+<script type="module" src="./panel.js"></script>
+</body></html>
